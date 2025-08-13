@@ -1,0 +1,12 @@
+{
+  "name": "dummy-pipeline",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node src/index.js",
+    "lint": "echo 'Lint passed!'",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0"
+  }
+}

@@ -1,0 +1,44 @@
+name: Code Evaluation & Progress Update
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repo
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Lint code
+      run: npm run lint
+
+    - name: Run tests
+      run: npm test -- --json --outputFile=result.json || true
+
+    - name: Block PR if tests fail
+      if: github.event_name == 'pull_request'
+      run: |
+        if grep -q '"numFailedTests":[1-9]' result.json; then
+          echo "❌ Tests failed. Cannot merge."
+          exit 1
+        fi
+
+    - name: Send results to backend after merge
+      if: github.event_name == 'push'
+      run: |
+        curl -X POST https://your-backend.com/api/updateProgress \
+        -H "Content-Type: application/json" \
+        -H "Authorization: Bearer ${{ secrets.API_TOKEN }}" \
+        -d @result.json
